@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="hu"><head><meta charset="utf-8">
-<title>Edzés- és alvásnapló</title>
+<title>Napló</title>
 <meta name="theme-color" content="#000000">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
-<meta name="description" content="Egyszerű heti edzés- és alvásnapló. Az adatok a telefonon maradnak.">
+<meta name="description" content="Egyszerű napi edzés-, alvás- és víznapló. Az adatok a telefonon maradnak.">
 <meta name="robots" content="noindex">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -14,71 +14,81 @@
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <style>
-:root{color-scheme:dark;--bg:#000;--ink:#fff}
+:root{color-scheme:dark;--bg:#000;--card:#1c1c1c;--chip:#363636;--ink:#fff}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,system-ui,sans-serif;overflow-x:clip}
-.band{padding:clamp(20px,4vw,44px) max(16px,calc((100vw - 1160px)/2),4vw)}
-section.band{border-top:1px solid var(--ink)}
-h1{font-size:clamp(32px,5vw,44px);line-height:1.05;font-weight:600;letter-spacing:-.02em;margin:0 0 28px}
-h2{font-size:24px;line-height:1.15;font-weight:600;margin:0}
-h2:focus{outline:0}
-.cols{display:grid;gap:32px;grid-template-columns:minmax(0,1fr)}
+main{max-width:560px;margin:auto;padding:20px max(16px,env(safe-area-inset-right)) calc(116px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+[hidden]{display:none!important}
+h1{font-size:36px;line-height:1.05;font-weight:700;letter-spacing:-.02em;margin:0 0 10px}
+h2{font-size:20px;line-height:1.25;font-weight:600;margin:0}h2:focus{outline:0}
+#clock{font-size:clamp(52px,17vw,76px);line-height:1.1;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin:4px 0 0}
+#back{margin-top:12px}
+.card{background:var(--card);border-radius:18px;padding:18px;margin-top:14px}
 fieldset{border:0;margin:0;padding:0}
-fieldset fieldset{margin-top:22px}
-legend{padding:0;font-weight:600;font-size:18px;margin-bottom:8px}
-label{font-weight:600;display:block;margin-bottom:4px}
+.card h3{font-weight:600;font-size:18px;line-height:1.3;margin:0 0 12px}
+label{font-weight:600;display:block;margin-bottom:6px}
+p{margin:10px 0 0}
 .row{display:flex;flex-wrap:wrap;gap:8px}
+.grow button{flex:1}#walk{flex-basis:100%}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-input{width:100%;min-height:46px;font:inherit;font-size:16px;color:inherit;background:transparent;border:1px solid var(--ink);border-radius:6px;padding:8px 10px}
-button{font:inherit;font-weight:600;min-height:44px;min-width:44px;padding:8px 14px;border-radius:6px;border:1px solid var(--ink);background:transparent;color:inherit;cursor:pointer}
-button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-button:disabled,fieldset:disabled{opacity:.5;cursor:default}fieldset:disabled button{opacity:1}
-:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-.grow button{flex:1}
-#det{display:grid;gap:14px;margin-top:14px}#det[hidden],[hidden]{display:none!important}
-#det .row{margin-top:8px}
-p{margin:8px 0 0}
-#stat{min-height:24px;margin-top:0}
-.foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:22px}
-.nav{display:flex;align-items:center;gap:8px;margin-bottom:16px}.nav h2{flex:1}
-#week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(4px,1vw,8px)}
-#week button{position:relative;overflow:hidden;height:clamp(210px,38vw,340px);padding:10px 0;border:1px solid var(--ink);background:var(--bg);color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:6px;border-radius:6px}
-#week button[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
-#week button:focus-visible{outline-offset:4px}
+input{width:100%;min-height:48px;font:inherit;font-size:16px;color:inherit;background:var(--chip);border:0;border-radius:12px;padding:8px 12px}
+button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;font:inherit;font-weight:600;min-height:46px;min-width:46px;padding:8px 16px;border-radius:99px;border:0;background:var(--chip);color:inherit;cursor:pointer}
+button[aria-pressed=true],.main{background:var(--ink);color:var(--bg)}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+#det{display:grid;gap:16px;margin-top:16px}#det .row{margin-top:10px}
+.water{display:flex;align-items:center;gap:12px}
+.water p{flex:1;margin:0;text-align:center;font-size:16px}
+.water strong,.nums strong{display:block;font-size:34px;line-height:1.1;font-weight:700}
+.water button{width:60px;height:60px;padding:0;font-size:28px;line-height:1}
+#bar{display:flex;gap:4px;margin-top:16px}
+#bar i{flex:1;height:10px;border-radius:5px;background:var(--chip)}#bar .f{background:var(--ink)}
+.foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:16px}.foot p{margin:0}
+.nav{display:flex;align-items:center;gap:8px}.nav h2{flex:1;text-align:center}.nav button{padding:0}
+#week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:16px}
+#week button{position:relative;overflow:hidden;height:230px;padding:10px 0;color:var(--ink);background:var(--card);display:flex;flex-direction:column;align-items:center;gap:6px;border-radius:12px}
+#week button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink)}
 #week i{position:absolute;inset:auto 0 0;background:var(--ink);max-height:62%}
-#week b{font-weight:600;font-size:18px;line-height:1.1}
+#week b{font-weight:700;font-size:18px;line-height:1.1}
 #week span{font-size:13px;line-height:1.2}
 #week svg{width:28px;height:28px}
 #week .t{position:absolute;bottom:10px;font-weight:600;font-size:15px}
 #week .in{color:var(--bg)}
 #week .on circle{fill:var(--ink)}#week circle{fill:none;stroke:var(--ink)}
-.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px;margin-top:20px}
-.nums strong{display:block;font-size:clamp(36px,6vw,52px);line-height:1.05;font-weight:600}
-.goals{display:grid;grid-template-columns:repeat(2,minmax(0,220px));gap:16px;margin-top:28px;align-items:end}
-#hint{border:1px solid var(--ink);border-radius:6px;padding:12px 14px;margin:0 0 28px}#bk{margin-top:32px}#bk h2{margin-bottom:8px}#bk .row{margin-top:14px}
-@media(min-width:900px){.cols{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}#week button{height:470px}}
+.nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.nums .card{margin:0}.nums strong{font-size:28px;margin-bottom:4px}.nums span{font-size:15px;line-height:1.35;display:block}
+.goals{display:grid;gap:14px}
+#tabs{position:fixed;z-index:2;inset:auto 0 0;padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:var(--bg)}
+#tabs div{max-width:528px;margin:auto;display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border-radius:20px;padding:8px}
+#tabs button{background:none;color:var(--ink);padding:4px;font-size:13px;line-height:1.2;display:grid;justify-items:center;gap:4px;border-radius:14px}
+#tabs svg{width:34px;height:34px;padding:7px;border-radius:10px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#tabs [aria-current] svg{background:var(--ink);color:var(--bg)}
 </style></head><body>
 <main>
-<div class="band top"><h1>Edzés- és alvásnapló</h1><p id="hint" hidden>Előbb tedd ki a főképernyőre: Megosztás, majd „Főképernyőhöz adás”. Utána mindig az ikonról nyisd meg, mert az ide, a Safariba beírt napok ott nem látszanak.</p><div class="cols">
-<section class="sheet" aria-labelledby="dt"><h2 id="dt" tabindex="-1">Mai nap</h2>
-<fieldset id="form">
-<fieldset><legend>Edzettél?</legend><div class="row grow"><button type="button" id="yes" aria-pressed="false">Igen</button><button type="button" id="no" aria-pressed="false">Nem</button><button type="button" id="walk">10 perc séta volt</button></div>
+<h1>Napló</h1>
+<p id="hint" class="card" hidden>Előbb tedd ki a főképernyőre: Megosztás, majd „Főképernyőhöz adás”. Utána mindig az ikonról nyisd meg, mert az ide, a Safariba beírt napok ott nem látszanak.</p>
+<section id="v-day" aria-labelledby="dt"><h2 id="dt" tabindex="-1">Ma</h2><p id="clock" role="timer" aria-live="off"></p><button type="button" id="back" hidden>Vissza a mai napra</button>
+<fieldset class="card" aria-labelledby="h-ex"><h3 id="h-ex">Edzettél?</h3><div class="row grow"><button type="button" id="yes" aria-pressed="false">Igen</button><button type="button" id="no" aria-pressed="false">Nem</button><button type="button" id="walk">10 perc séta volt</button></div>
 <div id="det" hidden><div><label for="kind">Mit edzettél?</label><input id="kind" maxlength="60" autocomplete="off"><div class="row" id="kinds"></div></div>
 <div><label for="min">Hány percet?</label><input id="min" type="number" inputmode="numeric" min="1" max="600"><div class="row" id="mins"></div></div></div></fieldset>
-<fieldset><legend id="nt">Előző éjszakai alvás</legend><div class="two"><div><label for="bed">Lefeküdtél</label><input id="bed" type="time"></div><div><label for="wake">Felkeltél</label><input id="wake" type="time"></div></div><p id="dur" class="soft" aria-live="polite"></p></fieldset>
-<fieldset><legend>Hogy érzed magad?</legend><div class="row grow" id="mood"></div><p class="soft">1: nagyon rosszul, 5: nagyon jól</p></fieldset>
-</fieldset>
+<fieldset class="card" aria-labelledby="nt"><h3 id="nt">Alvás</h3><div class="two"><div><label for="bed">Lefeküdtél</label><input id="bed" type="time"></div><div><label for="wake">Felkeltél</label><input id="wake" type="time"></div></div><p id="dur" aria-live="polite"></p></fieldset>
+<fieldset class="card" aria-labelledby="h-w"><h3 id="h-w">Vízivás</h3><div class="water"><button type="button" id="less" aria-label="Egy pohárral kevesebb">−</button><p aria-live="polite"><strong id="wn"></strong><span id="wl"></span></p><button type="button" id="more" class="main" aria-label="Egy pohárral több">+</button></div><div id="bar" aria-hidden="true"></div></fieldset>
+<fieldset class="card" aria-labelledby="h-m"><h3 id="h-m">Hogy érzed magad?</h3><div class="row grow" id="mood"></div><p>1: nagyon rosszul, 5: nagyon jól</p></fieldset>
 <div class="foot"><p id="stat" role="status">Automatikusan ment.</p><div class="row"><button type="button" id="undo" hidden>Visszavonás</button><button type="button" id="clear">Nap törlése</button></div></div>
 </section>
-<section aria-labelledby="wt"><div class="nav"><button type="button" id="prev" aria-label="Előző hét">←</button><h2 id="wt"></h2><button type="button" id="next" aria-label="Következő hét">→</button></div>
-<div id="week"></div><p>A kitöltött oszlop az alvás a célodhoz képest, a pipa az edzés. Koppints egy napra a pótláshoz.</p><p><button type="button" id="back" hidden>Vissza a mai napra</button></p></section>
-</div></div>
-<section class="band" aria-labelledby="st"><h2 id="st">Heti összegzés</h2>
-<div class="nums"><div><strong id="n1"></strong><span id="s1"></span></div><div><strong id="n2"></strong><span id="s2"></span></div><div><strong id="n3"></strong><span id="s3"></span></div></div>
-<fieldset id="gf" class="goals"><div><label for="gw">Heti edzéscél (alkalom)</label><input id="gw" type="number" min="1" max="7" step="1"></div><div><label for="gs">Napi alváscél (óra)</label><input id="gs" type="number" min="4" max="12" step="0.25"></div></fieldset>
-<div id="bk"><h2>Biztonsági mentés</h2><p>A napló csak ezen a telefonon van meg. Ha törlöd az ikont vagy elvész a telefon, a mentésből állíthatod vissza.</p><p id="last" role="status"></p><div class="row"><button type="button" id="exp">Mentés fájlba</button><button type="button" id="imp">Visszaállítás fájlból</button><input id="file" type="file" accept=".json,application/json" hidden></div></div>
+<section id="v-week" aria-labelledby="wt" hidden><div class="nav"><button type="button" id="prev" aria-label="Előző hét">←</button><h2 id="wt"></h2><button type="button" id="next" aria-label="Következő hét">→</button></div>
+<div id="week"></div><p>A kitöltött oszlop az alvás a célodhoz képest, a pipa az edzés. Koppints egy napra a pótláshoz.</p>
+<div class="nums"><div class="card"><strong id="n1"></strong><span id="s1"></span></div><div class="card"><strong id="n2"></strong><span id="s2"></span></div><div class="card"><strong id="n4"></strong><span id="s4"></span></div><div class="card"><strong id="n3"></strong><span id="s3"></span></div></div></section>
+<section id="v-set" aria-label="Célok és mentés" hidden>
+<div class="card"><h3>Célok</h3><div class="goals"><div><label for="gw">Edzés hetente (alkalom)</label><input id="gw" type="number" inputmode="numeric" min="1" max="7" step="1"></div><div><label for="gs">Alvás naponta (óra)</label><input id="gs" type="number" inputmode="decimal" min="4" max="12" step="0.25"></div><div><label for="gv">Víz naponta (2,5 dl-es pohár)</label><input id="gv" type="number" inputmode="numeric" min="1" max="20" step="1"></div></div></div>
+<div class="card"><h3>Biztonsági mentés</h3><p>A napló csak ezen a telefonon van meg. Ha törlöd az ikont vagy elvész a telefon, a mentésből állíthatod vissza.</p><p id="last" role="status"></p><p class="row"><button type="button" id="exp" class="main">Mentés fájlba</button><button type="button" id="imp">Visszaállítás fájlból</button></p><input id="file" type="file" accept=".json,application/json" hidden></div>
 </section>
 </main>
+<nav id="tabs" aria-label="Menü"><div>
+<button type="button" data-t="day"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4zM10 20v-6h4v6"/></svg>Ma</button>
+<button type="button" data-t="week"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 11h16M8 3v4M16 3v4"/></svg>Hét</button>
+<button type="button" data-t="set"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11M7 10l5 5 5-5M4 20h16"/></svg>Célok, mentés</button>
+</div></nav>
 <script>
 {
 const $=i=>document.getElementById(i),pad=n=>String(n).padStart(2,'0');
@@ -93,19 +103,19 @@ const slept=d=>{const a=mins(d.bed),b=mins(d.wake);return a===null||b===null||a=
 const N=['vasárnapról hétfőre','hétfőről keddre','keddről szerdára','szerdáról csütörtökre','csütörtökről péntekre','péntekről szombatra','szombatról vasárnapra'];
 const D=['H','K','Sze','Cs','P','Szo','V'];
 const KEY='edzes-alvas-naplo';
-let today=key(new Date()),sel=today,saved=false,failed=false,undo=null,docs={};
+let today=key(new Date()),sel=today,saved=false,failed=false,undo=null,docs={},wk=monday(today),tab='day',away=0;
 const obj=v=>v&&typeof v==='object'&&!Array.isArray(v);
 function load(){try{const v=JSON.parse(localStorage.getItem(KEY));docs=obj(v)?v:{}}catch(e){failed=true}}
 function store(){try{localStorage.setItem(KEY,JSON.stringify(docs));saved=true;failed=false}catch(e){failed=true}}
 const get=k=>docs[k]||{};
-const goals=()=>{const g=get('settings');return{w:g.w||3,s:g.s||8}};
+const goals=()=>{const g=get('settings');return{w:g.w||3,s:g.s||8,v:g.v||8}};
 function put(k,v){docs[k]=v;store();draw()}
 function edit(o){undo=null;put(sel,{...get(sel),...o,date:sel})}
 
 function val(i,v){const e=$(i);if(e!==document.activeElement&&e.value!==String(v??''))e.value=v??''}
 const press=(e,v)=>e.setAttribute('aria-pressed',!!v);
 function draw(){
-  const d=get(sel),mon=monday(sel),g=goals(),s=slept(d);
+  const d=get(sel),mon=wk,g=goals(),s=slept(d);
   $('dt').textContent=(sel===today?'Ma, ':'')+fmt(sel,{month:'long',day:'numeric',weekday:'long'});
   $('nt').textContent='Alvás '+N[(date(sel).getDay()+6)%7];
   press($('yes'),d.ex===true);press($('no'),d.ex===false);$('det').hidden=d.ex!==true;
@@ -117,12 +127,16 @@ function draw(){
   $('undo').hidden=!undo||undo.k!==sel;
   const last=add(mon,6);
   $('wt').textContent=mon===monday(today)?'Ez a hét':fmt(mon,{month:'short',day:'numeric'})+' – '+fmt(last,{month:'short',day:'numeric'});
-  $('next').disabled=mon===monday(today);$('back').hidden=sel===today;
-  let w=0,sum=0,n=0,full=0;
+  $('next').disabled=mon===monday(today);$('back').hidden=sel===today;$('clock').hidden=sel!==today;
+  for(const t of ['day','week','set'])$('v-'+t).hidden=t!==tab;
+  for(const b of document.querySelectorAll('#tabs button'))b.dataset.t===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
+  const c0=d.water||0;$('wn').textContent=c0+' / '+g.v;$('wl').textContent='pohár, '+(c0*.25).toLocaleString('hu-HU')+' liter';$('less').disabled=!c0;$('more').disabled=c0>=40;
+  $('bar').innerHTML=Array.from({length:g.v},(_,i)=>`<i${i<c0?' class="f"':''}></i>`).join('');
+  let w=0,sum=0,n=0,full=0,wsum=0,wd=0;
   [...$('week').children].forEach((b,i)=>{
     const k=add(mon,i),x=get(k),t=slept(x);
-    if(x.ex===true)w++;if(t!==null){sum+=t;n++}if(typeof x.ex==='boolean'&&t!==null)full++;
-    b.dataset.k=k;b.disabled=k>today;press(b,k===sel);
+    if(x.ex===true)w++;if(x.water>0){wsum+=x.water;wd++}if(t!==null){sum+=t;n++}if(typeof x.ex==='boolean'&&t!==null)full++;
+    b.dataset.k=k;b.disabled=k>today;press(b,k===today);
     b.children[1].textContent=date(k).getDate();
     b.querySelector('i').style.height=t===null?0:Math.min(1,t/(g.s*60))*62+'%';
     const c=b.querySelector('.t');c.textContent=t===null?'':Math.floor(t/60)+':'+pad(t%60);c.classList.toggle('in',t!==null&&t/(g.s*60)>.2);
@@ -136,24 +150,22 @@ function draw(){
     $('n2').textContent=n?hm(avg):'–';
     $('s2').textContent=!n?'átlagos alvás. Még nincs beírt éjszaka.':'átlagos alvás. '+(diff>=0?'Eléri a célt.':`${hm(-diff)} hiányzik a célhoz.`)+(n>2&&diff<-15?' Feküdj le ezen a héten 15 perccel korábban.':'');
     $('n3').textContent=full+' / 7';$('s3').textContent='kitöltött nap (edzés és alvás is)';
-  val('gw',g.w);val('gs',g.s);
+  $('n4').textContent=wd?(wsum/wd).toLocaleString('hu-HU',{maximumFractionDigits:1}):'–';$('s4').textContent=wd?'pohár víz naponta, átlagban':'pohár víz. Még nincs beírva.';
+  val('gw',g.w);val('gs',g.s);val('gv',g.v);
   $('stat').textContent=failed?'Nem sikerült menteni. Ellenőrizd a szabad tárhelyet, és ne privát ablakot használj.':saved?'Elmentve':'Automatikusan ment.';
   const l=get('backup').date;$('last').textContent=l?'Utolsó mentés: '+fmt(l,{year:'numeric',month:'long',day:'numeric'}):'Még nem készült mentés. Hetente egyszer érdemes.';
 }
-function go(k,focus){
-  if(k>today)k=today;
-  if(document.activeElement?.tagName==='INPUT')document.activeElement.blur();
-  sel=k;saved=false;draw();
-  if(focus){$('dt').focus({preventScroll:true});if($('dt').getBoundingClientRect().top<0)$('dt').scrollIntoView({block:'start'})}
-}
-function tick(){const t=key(new Date());if(t!==today){const was=sel===today;today=t;if(was)go(t);else draw()}}
+function show(t){document.activeElement?.blur();tab=t;saved=false;draw();scrollTo(0,0)}
+function go(k){sel=k>today?today:k;wk=monday(sel);show('day')}
+function clock(){const d=new Date();$('clock').textContent=[d.getHours(),d.getMinutes(),d.getSeconds()].map(pad).join(':')}
+function tick(){clock();const t=key(new Date());if(t!==today){const was=sel===today;today=t;if(was)go(t);else draw()}}
 
 const btn=(t,v,f)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.dataset.v=v;b.onclick=f;return b};
 $('kinds').append(...['Séta','Erősítés','Futás','Kerékpár'].map(t=>btn(t,t,()=>edit({kind:t}))));
 $('mins').append(...[10,20,30,45,60].map(t=>btn(t+' p',t,()=>edit({min:t}))));
 $('mood').append(...[1,2,3,4,5].map(t=>btn(t,t,()=>edit({mood:get(sel).mood===t?null:t}))));
 $('week').innerHTML=D.map(t=>`<button type="button"><span>${t}</span><b></b><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12" stroke-width="2"/><path d="M8 14.5l4 4 8-9" fill="none" stroke="var(--bg)" stroke-width="2.5"/><path d="M9 14h10" stroke="var(--ink)" stroke-width="2"/></svg><i></i><span class="t"></span></button>`).join('');
-for(const b of $('week').children)b.onclick=()=>go(b.dataset.k,true);
+for(const b of $('week').children)b.onclick=()=>{go(b.dataset.k);$('dt').focus({preventScroll:true})};
 $('yes').onclick=()=>edit({ex:get(sel).ex===true?null:true});
 $('no').onclick=()=>edit({ex:get(sel).ex===false?null:false});
 $('walk').onclick=()=>edit({ex:true,kind:'Séta',min:10});
@@ -163,19 +175,24 @@ $('gw').onchange=e=>{const v=Math.round(+e.target.value);if(v>=1&&v<=7)put('sett
 $('gs').onchange=e=>{const v=+e.target.value;if(v>=4&&v<=12)put('settings',{...goals(),s:v});else e.target.value=goals().s};
 $('clear').onclick=()=>{const old=get(sel);put(sel,{date:sel});undo={k:sel,v:old};draw()};
 $('undo').onclick=()=>{const v=undo.v;undo=null;put(sel,{...v,date:sel})};
-$('prev').onclick=()=>go(add(sel,-7));$('next').onclick=()=>go(add(sel,7));$('back').onclick=()=>go(today,true);
+$('prev').onclick=()=>{wk=add(wk,-7);draw()};$('next').onclick=()=>{wk=add(wk,7);draw()};$('back').onclick=()=>go(today);
+for(const b of document.querySelectorAll('#tabs button'))b.onclick=()=>{if(b.dataset.t==='day')go(today);else{if(b.dataset.t==='week')wk=monday(today);show(b.dataset.t)}};
+$('more').onclick=()=>edit({water:(get(sel).water||0)+1});
+$('less').onclick=()=>edit({water:Math.max(0,(get(sel).water||0)-1)});
+$('gv').onchange=e=>{const v=Math.round(+e.target.value);if(v>=1&&v<=20)put('settings',{...goals(),v});else e.target.value=goals().v};
 
 function clean(v){
   const out={};if(!obj(v))return out;
   for(const [k,d] of Object.entries(v)){
     if(!obj(d))continue;
-    if(k==='settings'){if(d.w>=1&&d.w<=7&&d.s>=4&&d.s<=12)out[k]={w:Math.round(d.w),s:+d.s};continue}
+    if(k==='settings'){if(d.w>=1&&d.w<=7&&d.s>=4&&d.s<=12){out[k]={w:Math.round(d.w),s:+d.s};if(d.v>=1&&d.v<=20)out[k].v=Math.round(d.v)}continue}
     if(!/^\d{4}-\d\d-\d\d$/.test(k)||key(date(k))!==k)continue;
     const o={date:k};
     if(typeof d.ex==='boolean')o.ex=d.ex;
     if(typeof d.kind==='string')o.kind=d.kind.slice(0,60);
     if(d.min>=1&&d.min<=600)o.min=Math.round(d.min);
     for(const t of ['bed','wake'])if(mins(d[t])!==null&&mins(d[t])<1440)o[t]=d[t];
+    if(d.water>=0&&d.water<=40)o.water=Math.round(d.water);
     if([1,2,3,4,5].includes(d.mood))o.mood=d.mood;
     out[k]=o;
   }
@@ -199,11 +216,11 @@ $('file').onchange=async e=>{
   Object.assign(docs,v);undo=null;store();draw();
   $('last').textContent=failed?'A visszaállítás nem sikerült.':`${n} nap visszaállítva.`;
 };
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){away=Date.now();return}tick();if(Date.now()-away>300000)go(today)});
 addEventListener('storage',e=>{if(e.key===KEY){load();draw()}});
-setInterval(tick,60000);
+setInterval(tick,1000);
 $('hint').hidden=navigator.standalone!==false;
-load();draw();
+load();clock();draw();
 navigator.storage?.persist?.().catch(()=>{});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
