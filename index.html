@@ -32,7 +32,7 @@ p{margin:10px 0 0}
 .grow button{flex:1}#walk{flex-basis:100%}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 input{width:100%;min-height:48px;font:inherit;font-size:16px;color:inherit;background:var(--chip);border:0;border-radius:12px;padding:8px 12px}
-button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;font:inherit;font-weight:600;min-height:46px;min-width:46px;padding:8px 16px;border-radius:99px;border:0;background:var(--chip);color:inherit;cursor:pointer}
+button{-webkit-tap-highlight-color:rgba(70,175,255,.45);transition:transform .15s,background-color .2s,color .2s;touch-action:manipulation;font:inherit;font-weight:600;min-height:46px;min-width:46px;padding:8px 16px;border-radius:99px;border:0;background:var(--chip);color:inherit;cursor:pointer}
 button[aria-pressed=true],.main{background:var(--ink);color:var(--bg)}
 button:disabled{opacity:.4;cursor:default}
 :focus-visible{outline:2px solid var(--ink);outline-offset:3px}
@@ -42,7 +42,7 @@ button:disabled{opacity:.4;cursor:default}
 .water strong,.nums strong{display:block;font-size:34px;line-height:1.1;font-weight:700}
 .water button{width:60px;height:60px;padding:0;font-size:28px;line-height:1}
 #bar{display:flex;gap:4px;margin-top:16px}
-#bar i{flex:1;height:10px;border-radius:5px;background:var(--chip)}#bar .f{background:var(--ink)}
+#bar i{flex:1;height:10px;border-radius:5px;background:var(--chip)}#bar i{transition:background-color .35s}#bar .f{background:var(--ink)}
 .foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:16px}.foot p{margin:0}
 .nav{display:flex;align-items:center;gap:8px}.nav h2{flex:1;text-align:center}.nav button{padding:0}
 #week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:16px}
@@ -63,12 +63,17 @@ button:disabled{opacity:.4;cursor:default}
 #tabs button{background:none;color:var(--ink);padding:4px;font-size:13px;line-height:1.2;display:grid;justify-items:center;gap:4px;border-radius:14px}
 #tabs svg{width:34px;height:34px;padding:7px;border-radius:10px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #tabs [aria-current] svg{background:var(--ink);color:var(--bg)}
+button:active:not(:disabled){transform:scale(.94)}
+section{animation:in .28s ease-out}#week i{animation:grow .5s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+@keyframes grow{from{height:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}button:active:not(:disabled){transform:none}}
 </style></head><body>
 <main>
 <h1>Napló</h1>
 <p id="hint" class="card" hidden>Előbb tedd ki a főképernyőre: Megosztás, majd „Főképernyőhöz adás”. Utána mindig az ikonról nyisd meg, mert az ide, a Safariba beírt napok ott nem látszanak.</p>
 <section id="v-day" aria-labelledby="dt"><h2 id="dt" tabindex="-1">Ma</h2><p id="clock" role="timer" aria-live="off"></p><button type="button" id="back" hidden>Vissza a mai napra</button>
-<fieldset class="card" aria-labelledby="h-ex"><h3 id="h-ex">Edzettél?</h3><div class="row grow"><button type="button" id="yes" aria-pressed="false">Igen</button><button type="button" id="no" aria-pressed="false">Nem</button><button type="button" id="walk">10 perc séta volt</button></div>
+<fieldset class="card" aria-labelledby="h-ex"><h3 id="h-ex">Edzettél?</h3><div class="row grow"><button type="button" id="yes" aria-pressed="false">Igen</button><button type="button" id="no" aria-pressed="false">Nem</button><button type="button" id="walk">10 perc séta volt</button></div><p id="wk"></p>
 <div id="det" hidden><div><label for="kind">Mit edzettél?</label><input id="kind" maxlength="60" autocomplete="off"><div class="row" id="kinds"></div></div>
 <div><label for="min">Hány percet?</label><input id="min" type="number" inputmode="numeric" min="1" max="600"><div class="row" id="mins"></div></div></div></fieldset>
 <fieldset class="card" aria-labelledby="nt"><h3 id="nt">Alvás</h3><div class="two"><div><label for="bed">Lefeküdtél</label><input id="bed" type="time"></div><div><label for="wake">Felkeltél</label><input id="wake" type="time"></div></div><p id="dur" aria-live="polite"></p></fieldset>
@@ -131,7 +136,10 @@ function draw(){
   for(const t of ['day','week','set'])$('v-'+t).hidden=t!==tab;
   for(const b of document.querySelectorAll('#tabs button'))b.dataset.t===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
   const c0=d.water||0;$('wn').textContent=c0+' / '+g.v;$('wl').textContent='pohár, '+(c0*.25).toLocaleString('hu-HU')+' liter';$('less').disabled=!c0;$('more').disabled=c0>=40;
-  $('bar').innerHTML=Array.from({length:g.v},(_,i)=>`<i${i<c0?' class="f"':''}></i>`).join('');
+  const bar=$('bar');while(bar.children.length>g.v)bar.lastChild.remove();while(bar.children.length<g.v)bar.append(document.createElement('i'));
+  [...bar.children].forEach((x,i)=>x.classList.toggle('f',i<c0));
+  let we=0;for(let i=0;i<7;i++)if(get(add(monday(sel),i)).ex===true)we++;
+  $('wk').textContent=`${sel>=monday(today)?'Ezen':'Azon'} a héten ${we} / ${g.w} edzés${we>=g.w?', megvan a cél.':'.'}`;
   let w=0,sum=0,n=0,full=0,wsum=0,wd=0;
   [...$('week').children].forEach((b,i)=>{
     const k=add(mon,i),x=get(k),t=slept(x);
@@ -160,15 +168,20 @@ function go(k){sel=k>today?today:k;wk=monday(sel);show('day')}
 function clock(){const d=new Date();$('clock').textContent=[d.getHours(),d.getMinutes(),d.getSeconds()].map(pad).join(':')}
 function tick(){clock();const t=key(new Date());if(t!==today){const was=sel===today;today=t;if(was)go(t);else draw()}}
 
+// Kék hullám koppintáskor, nagyobb, ha megvan valami
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+function wave(e,big){if(!calm.matches)e.animate?.([{boxShadow:'0 0 0 0 rgba(70,175,255,.8)'},{boxShadow:`0 0 ${big?40:10}px ${big?22:12}px rgba(70,175,255,0)`}],{duration:big?1000:450,easing:'ease-out'})}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(b)wave(b)});
+document.addEventListener('touchstart',()=>{},{passive:true}); // iOS-en ettől működik a lenyomás effekt
 const btn=(t,v,f)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.dataset.v=v;b.onclick=f;return b};
 $('kinds').append(...['Séta','Erősítés','Futás','Kerékpár'].map(t=>btn(t,t,()=>edit({kind:t}))));
 $('mins').append(...[10,20,30,45,60].map(t=>btn(t+' p',t,()=>edit({min:t}))));
 $('mood').append(...[1,2,3,4,5].map(t=>btn(t,t,()=>edit({mood:get(sel).mood===t?null:t}))));
 $('week').innerHTML=D.map(t=>`<button type="button"><span>${t}</span><b></b><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12" stroke-width="2"/><path d="M8 14.5l4 4 8-9" fill="none" stroke="var(--bg)" stroke-width="2.5"/><path d="M9 14h10" stroke="var(--ink)" stroke-width="2"/></svg><i></i><span class="t"></span></button>`).join('');
 for(const b of $('week').children)b.onclick=()=>{go(b.dataset.k);$('dt').focus({preventScroll:true})};
-$('yes').onclick=()=>edit({ex:get(sel).ex===true?null:true});
+$('yes').onclick=()=>{const on=get(sel).ex!==true;edit({ex:on?true:null});if(on)wave($('yes').closest('.card'),1)};
 $('no').onclick=()=>edit({ex:get(sel).ex===false?null:false});
-$('walk').onclick=()=>edit({ex:true,kind:'Séta',min:10});
+$('walk').onclick=()=>{edit({ex:true,kind:'Séta',min:10});wave($('walk').closest('.card'),1)};
 for(const i of ['kind','bed','wake'])$(i).oninput=e=>edit({[i]:e.target.value});
 $('min').oninput=e=>{const v=Math.round(+e.target.value);edit({min:v>0&&v<=600?v:null})};
 $('gw').onchange=e=>{const v=Math.round(+e.target.value);if(v>=1&&v<=7)put('settings',{...goals(),w:v});else e.target.value=goals().w};
@@ -177,7 +190,7 @@ $('clear').onclick=()=>{const old=get(sel);put(sel,{date:sel});undo={k:sel,v:old
 $('undo').onclick=()=>{const v=undo.v;undo=null;put(sel,{...v,date:sel})};
 $('prev').onclick=()=>{wk=add(wk,-7);draw()};$('next').onclick=()=>{wk=add(wk,7);draw()};$('back').onclick=()=>go(today);
 for(const b of document.querySelectorAll('#tabs button'))b.onclick=()=>{if(b.dataset.t==='day')go(today);else{if(b.dataset.t==='week')wk=monday(today);show(b.dataset.t)}};
-$('more').onclick=()=>edit({water:(get(sel).water||0)+1});
+$('more').onclick=()=>{const c=(get(sel).water||0)+1;edit({water:c});if(c===goals().v)wave($('more').closest('.card'),1)};
 $('less').onclick=()=>edit({water:Math.max(0,(get(sel).water||0)-1)});
 $('gv').onchange=e=>{const v=Math.round(+e.target.value);if(v>=1&&v<=20)put('settings',{...goals(),v});else e.target.value=goals().v};
 
