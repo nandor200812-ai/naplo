@@ -29,7 +29,7 @@ fieldset{border:0;margin:0;padding:0}
 label{font-weight:600;display:block;margin-bottom:6px}
 p{margin:10px 0 0}
 .row{display:flex;flex-wrap:wrap;gap:8px}
-.grow button{flex:1}#walk{flex-basis:100%}
+.grow button{flex:1}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 input{width:100%;min-height:48px;font:inherit;font-size:16px;color:inherit;background:var(--chip);border:0;border-radius:12px;padding:8px 12px}
 button{-webkit-tap-highlight-color:rgba(70,175,255,.45);transition:transform .15s,background-color .2s,color .2s;touch-action:manipulation;font:inherit;font-weight:600;min-height:46px;min-width:46px;padding:8px 16px;border-radius:99px;border:0;background:var(--chip);color:inherit;cursor:pointer}
@@ -67,16 +67,23 @@ button:active:not(:disabled){transform:scale(.94)}
 section{animation:in .28s ease-out}#week i{animation:grow .5s ease-out}
 @keyframes in{from{opacity:0;transform:translateY(10px)}}
 @keyframes grow{from{height:0}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}button:active:not(:disabled){transform:none}}
+#splash{position:fixed;z-index:9;inset:0;background:var(--bg);display:grid;place-items:center;pointer-events:none;animation:out .3s ease-in 1s forwards}
+#splash svg{width:150px;height:150px;animation:pop .55s cubic-bezier(.2,1.4,.4,1)}
+#splash .c{stroke-dasharray:40;animation:tick .4s ease-out .35s backwards}
+@keyframes out{to{opacity:0;visibility:hidden;transform:scale(1.15)}}
+@keyframes pop{from{opacity:0;transform:scale(.6)}}
+@keyframes tick{from{stroke-dashoffset:40;stroke:#46afff}}
+@media(prefers-reduced-motion:reduce){#splash{display:none}*{animation:none!important;transition:none!important}button:active:not(:disabled){transform:none}}
 </style></head><body>
+<div id="splash" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M56 21a30 30 0 1 0 23 45A26 26 0 0 1 56 21z" fill="#fff"/><path class="c" d="M57 42l8 8 15-17" fill="none" stroke="#fff" stroke-width="6"/></svg></div>
 <main>
 <h1>Napló</h1>
 <p id="hint" class="card" hidden>Előbb tedd ki a főképernyőre: Megosztás, majd „Főképernyőhöz adás”. Utána mindig az ikonról nyisd meg, mert az ide, a Safariba beírt napok ott nem látszanak.</p>
 <section id="v-day" aria-labelledby="dt"><h2 id="dt" tabindex="-1">Ma</h2><p id="clock" role="timer" aria-live="off"></p><button type="button" id="back" hidden>Vissza a mai napra</button>
-<fieldset class="card" aria-labelledby="h-ex"><h3 id="h-ex">Edzettél?</h3><div class="row grow"><button type="button" id="yes" aria-pressed="false">Igen</button><button type="button" id="no" aria-pressed="false">Nem</button><button type="button" id="walk">10 perc séta volt</button></div><p id="wk"></p>
+<fieldset class="card" aria-labelledby="h-ex"><h3 id="h-ex">Edzettél?</h3><div class="row grow"><button type="button" id="yes" aria-pressed="false">Igen</button><button type="button" id="no" aria-pressed="false">Nem</button></div><p id="wk"></p>
 <div id="det" hidden><div><label for="kind">Mit edzettél?</label><input id="kind" maxlength="60" autocomplete="off"><div class="row" id="kinds"></div></div>
 <div><label for="min">Hány percet?</label><input id="min" type="number" inputmode="numeric" min="1" max="600"><div class="row" id="mins"></div></div></div></fieldset>
-<fieldset class="card" aria-labelledby="nt"><h3 id="nt">Alvás</h3><div class="two"><div><label for="bed">Lefeküdtél</label><input id="bed" type="time"></div><div><label for="wake">Felkeltél</label><input id="wake" type="time"></div></div><p id="dur" aria-live="polite"></p></fieldset>
+<fieldset class="card" aria-labelledby="nt"><h3 id="nt">Alvás</h3><div class="two"><div><label for="bed">Lefeküdtél</label><input id="bed" type="time"></div><div><label for="wake">Felkeltél</label><input id="wake" type="time"></div></div><p id="dur" aria-live="polite"></p><p id="nb"></p><p id="nba"><button type="button" id="setup">Mikor feküdjek le?</button></p></fieldset>
 <fieldset class="card" aria-labelledby="h-w"><h3 id="h-w">Vízivás</h3><div class="water"><button type="button" id="less" aria-label="Egy pohárral kevesebb">−</button><p aria-live="polite"><strong id="wn"></strong><span id="wl"></span></p><button type="button" id="more" class="main" aria-label="Egy pohárral több">+</button></div><div id="bar" aria-hidden="true"></div></fieldset>
 <fieldset class="card" aria-labelledby="h-m"><h3 id="h-m">Hogy érzed magad?</h3><div class="row grow" id="mood"></div><p>1: nagyon rosszul, 5: nagyon jól</p></fieldset>
 <div class="foot"><p id="stat" role="status">Automatikusan ment.</p><div class="row"><button type="button" id="undo" hidden>Visszavonás</button><button type="button" id="clear">Nap törlése</button></div></div>
@@ -85,7 +92,7 @@ section{animation:in .28s ease-out}#week i{animation:grow .5s ease-out}
 <div id="week"></div><p>A kitöltött oszlop az alvás a célodhoz képest, a pipa az edzés. Koppints egy napra a pótláshoz.</p>
 <div class="nums"><div class="card"><strong id="n1"></strong><span id="s1"></span></div><div class="card"><strong id="n2"></strong><span id="s2"></span></div><div class="card"><strong id="n4"></strong><span id="s4"></span></div><div class="card"><strong id="n3"></strong><span id="s3"></span></div></div></section>
 <section id="v-set" aria-label="Célok és mentés" hidden>
-<div class="card"><h3>Célok</h3><div class="goals"><div><label for="gw">Edzés hetente (alkalom)</label><input id="gw" type="number" inputmode="numeric" min="1" max="7" step="1"></div><div><label for="gs">Alvás naponta (óra)</label><input id="gs" type="number" inputmode="decimal" min="4" max="12" step="0.25"></div><div><label for="gv">Víz naponta (2,5 dl-es pohár)</label><input id="gv" type="number" inputmode="numeric" min="1" max="20" step="1"></div></div></div>
+<div class="card"><h3>Célok</h3><div class="goals"><div><label for="gw">Edzés hetente (alkalom)</label><input id="gw" type="number" inputmode="numeric" min="1" max="7" step="1"></div><div><label for="gs">Alvás naponta (óra)</label><input id="gs" type="number" inputmode="decimal" min="4" max="12" step="0.25"></div><div><label for="gu">Mikor kelsz általában?</label><input id="gu" type="time"><p id="gb"></p></div><div><label for="gv">Víz naponta (2,5 dl-es pohár)</label><input id="gv" type="number" inputmode="numeric" min="1" max="20" step="1"></div></div></div>
 <div class="card"><h3>Biztonsági mentés</h3><p>A napló csak ezen a telefonon van meg. Ha törlöd az ikont vagy elvész a telefon, a mentésből állíthatod vissza.</p><p id="last" role="status"></p><p class="row"><button type="button" id="exp" class="main">Mentés fájlba</button><button type="button" id="imp">Visszaállítás fájlból</button></p><input id="file" type="file" accept=".json,application/json" hidden></div>
 </section>
 </main>
@@ -113,7 +120,7 @@ const obj=v=>v&&typeof v==='object'&&!Array.isArray(v);
 function load(){try{const v=JSON.parse(localStorage.getItem(KEY));docs=obj(v)?v:{}}catch(e){failed=true}}
 function store(){try{localStorage.setItem(KEY,JSON.stringify(docs));saved=true;failed=false}catch(e){failed=true}}
 const get=k=>docs[k]||{};
-const goals=()=>{const g=get('settings');return{w:g.w||3,s:g.s||8,v:g.v||8}};
+const goals=()=>{const g=get('settings');return{w:g.w||3,s:g.s||8,v:g.v||8,up:g.up||''}};
 function put(k,v){docs[k]=v;store();draw()}
 function edit(o){undo=null;put(sel,{...get(sel),...o,date:sel})}
 
@@ -159,7 +166,11 @@ function draw(){
     $('s2').textContent=!n?'átlagos alvás. Még nincs beírt éjszaka.':'átlagos alvás. '+(diff>=0?'Eléri a célt.':`${hm(-diff)} hiányzik a célhoz.`)+(n>2&&diff<-15?' Feküdj le ezen a héten 15 perccel korábban.':'');
     $('n3').textContent=full+' / 7';$('s3').textContent='kitöltött nap (edzés és alvás is)';
   $('n4').textContent=wd?(wsum/wd).toLocaleString('hu-HU',{maximumFractionDigits:1}):'–';$('s4').textContent=wd?'pohár víz naponta, átlagban':'pohár víz. Még nincs beírva.';
-  val('gw',g.w);val('gs',g.s);val('gv',g.v);
+  val('gw',g.w);val('gs',g.s);val('gv',g.v);val('gu',g.up);
+  const up=mins(g.up),bt=up===null?'':(m=>pad(Math.floor(m/60))+':'+pad(m%60))((up-Math.round(g.s*60)+1440)%1440);
+  $('nb').hidden=!bt||sel!==today;$('nb').textContent=`Következő lefekvés: ${bt}, kelés: ${g.up}.`;
+  $('nba').hidden=!!bt||sel!==today;
+  $('gb').textContent=bt?`Feküdj le ${bt}-kor, így megvan ${g.s.toLocaleString('hu-HU')} óra.`:'Ebből kiszámolom, mikor feküdj le.';
   $('stat').textContent=failed?'Nem sikerült menteni. Ellenőrizd a szabad tárhelyet, és ne privát ablakot használj.':saved?'Elmentve':'Automatikusan ment.';
   const l=get('backup').date;$('last').textContent=l?'Utolsó mentés: '+fmt(l,{year:'numeric',month:'long',day:'numeric'}):'Még nem készült mentés. Hetente egyszer érdemes.';
 }
@@ -181,7 +192,6 @@ $('week').innerHTML=D.map(t=>`<button type="button"><span>${t}</span><b></b><svg
 for(const b of $('week').children)b.onclick=()=>{go(b.dataset.k);$('dt').focus({preventScroll:true})};
 $('yes').onclick=()=>{const on=get(sel).ex!==true;edit({ex:on?true:null});if(on)wave($('yes').closest('.card'),1)};
 $('no').onclick=()=>edit({ex:get(sel).ex===false?null:false});
-$('walk').onclick=()=>{edit({ex:true,kind:'Séta',min:10});wave($('walk').closest('.card'),1)};
 for(const i of ['kind','bed','wake'])$(i).oninput=e=>edit({[i]:e.target.value});
 $('min').oninput=e=>{const v=Math.round(+e.target.value);edit({min:v>0&&v<=600?v:null})};
 $('gw').onchange=e=>{const v=Math.round(+e.target.value);if(v>=1&&v<=7)put('settings',{...goals(),w:v});else e.target.value=goals().w};
@@ -192,13 +202,15 @@ $('prev').onclick=()=>{wk=add(wk,-7);draw()};$('next').onclick=()=>{wk=add(wk,7)
 for(const b of document.querySelectorAll('#tabs button'))b.onclick=()=>{if(b.dataset.t==='day')go(today);else{if(b.dataset.t==='week')wk=monday(today);show(b.dataset.t)}};
 $('more').onclick=()=>{const c=(get(sel).water||0)+1;edit({water:c});if(c===goals().v)wave($('more').closest('.card'),1)};
 $('less').onclick=()=>edit({water:Math.max(0,(get(sel).water||0)-1)});
+$('gu').onchange=e=>put('settings',{...goals(),up:e.target.value});
+$('setup').onclick=()=>{show('set');$('gu').focus()};
 $('gv').onchange=e=>{const v=Math.round(+e.target.value);if(v>=1&&v<=20)put('settings',{...goals(),v});else e.target.value=goals().v};
 
 function clean(v){
   const out={};if(!obj(v))return out;
   for(const [k,d] of Object.entries(v)){
     if(!obj(d))continue;
-    if(k==='settings'){if(d.w>=1&&d.w<=7&&d.s>=4&&d.s<=12){out[k]={w:Math.round(d.w),s:+d.s};if(d.v>=1&&d.v<=20)out[k].v=Math.round(d.v)}continue}
+    if(k==='settings'){if(d.w>=1&&d.w<=7&&d.s>=4&&d.s<=12){out[k]={w:Math.round(d.w),s:+d.s};if(d.v>=1&&d.v<=20)out[k].v=Math.round(d.v);if(mins(d.up)!==null&&mins(d.up)<1440)out[k].up=d.up}continue}
     if(!/^\d{4}-\d\d-\d\d$/.test(k)||key(date(k))!==k)continue;
     const o={date:k};
     if(typeof d.ex==='boolean')o.ex=d.ex;
